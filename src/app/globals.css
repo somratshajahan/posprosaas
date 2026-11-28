@@ -1,26 +1,70 @@
 @import "tailwindcss";
+@plugin "daisyui";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Brand Colors */
+  --primary: #2563EB;
+  --secondary: #4F46E5;
+  --light: #DBEAFE;
+
+  /* Background & Surface */
+  --background: #EFF6FF;
+  --surface: #FFFFFF;
+
+  /* Text */
+  --foreground: #172554;
+  --text-secondary: #64748B;
+
+  /* Border */
+  --border: #DBEAFE;
+
+  /* Status Colors */
+  --success: #16A34A;
+  --success-light: #DCFCE7;
+
+  --warning: #D97706;
+  --warning-light: #FEF3C7;
+
+  --danger: #DC2626;
+  --danger-light: #FEE2E2;
+
+  --info: #2563EB;
+  --info-light: #DBEAFE;
 }
 
+/* Tailwind CSS v4 Theme Mapping */
 @theme inline {
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-light: var(--light);
+
   --color-background: var(--background);
+  --color-surface: var(--surface);
+
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted: var(--text-secondary);
+  --color-border: var(--border);
+
+  --color-success: var(--success);
+  --color-success-light: var(--success-light);
+
+  --color-warning: var(--warning);
+  --color-warning-light: var(--warning-light);
+
+  --color-danger: var(--danger);
+  --color-danger-light: var(--danger-light);
+
+  --color-info: var(--info);
+  --color-info-light: var(--info-light);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Global Styles */
+* {
+  box-sizing: border-box;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), sans-serif;
 }
