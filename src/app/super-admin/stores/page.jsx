@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
   FiPlus,
@@ -13,46 +13,55 @@ import {
 } from "react-icons/fi";
 import { FaFileCsv, FaFileExcel } from "react-icons/fa";
 import Link from "next/link";
+import { storesApi } from "@/lib/api";
 
-const initialStores = [
-  { id: 1, name: "mutyrvvwhf", category: "Pharmacy Store", phone: "2623", package: "Free", lastEnroll: "28 Nov, 2026", expiredDate: "05 Dec, 2026" },
-  { id: 2, name: "dedpslsttm", category: "Pharmacy Store", phone: "1301", package: "Free", lastEnroll: "28 Nov, 2026", expiredDate: "05 Dec, 2026" },
-  { id: 3, name: "qswqvlhfmw", category: "Pharmacy Store", phone: "5769", package: "Free", lastEnroll: "28 Nov, 2026", expiredDate: "05 Dec, 2026" },
-  { id: 4, name: "lxquovhnuj", category: "Pharmacy Store", phone: "2628", package: "Free", lastEnroll: "28 Nov, 2026", expiredDate: "05 Dec, 2026" },
-  { id: 5, name: "fumyzdljgn", category: "Pharmacy Store", phone: "1764", package: "Free", lastEnroll: "27 Nov, 2026", expiredDate: "04 Dec, 2026" },
-  { id: 6, name: "toyyxptymv", category: "Pharmacy Store", phone: "9230", package: "Free", lastEnroll: "27 Nov, 2026", expiredDate: "04 Dec, 2026" },
-  { id: 7, name: "vedjtkuyxz", category: "Pharmacy Store", phone: "325", package: "Free", lastEnroll: "27 Nov, 2026", expiredDate: "04 Dec, 2026" },
-  { id: 8, name: "kywdeyhogw", category: "Pharmacy Store", phone: "4818", package: "Free", lastEnroll: "26 Nov, 2026", expiredDate: "03 Dec, 2026" },
-  { id: 9, name: "qxveqwvvem", category: "Pharmacy Store", phone: "5834", package: "Free", lastEnroll: "26 Nov, 2026", expiredDate: "03 Dec, 2026" },
-  { id: 10, name: "zpiynmpwjy", category: "Pharmacy Store", phone: "6027", package: "Free", lastEnroll: "26 Nov, 2026", expiredDate: "03 Dec, 2026" },
-  { id: 11, name: "wyxrwtvzxq", category: "Pharmacy Store", phone: "3183", package: "Free", lastEnroll: "25 Nov, 2026", expiredDate: "02 Dec, 2026" },
-  { id: 12, name: "enzhuprokl", category: "Pharmacy Store", phone: "8606", package: "Free", lastEnroll: "25 Nov, 2026", expiredDate: "02 Dec, 2026" },
-  { id: 13, name: "qevezmygqx", category: "Pharmacy Store", phone: "5647", package: "Free", lastEnroll: "24 Nov, 2026", expiredDate: "01 Dec, 2026" },
-  { id: 14, name: "trkzgposqo", category: "Pharmacy Store", phone: "6283", package: "Free", lastEnroll: "24 Nov, 2026", expiredDate: "01 Dec, 2026" },
-  { id: 15, name: "ggtktrxovy", category: "Pharmacy Store", phone: "5076", package: "Free", lastEnroll: "24 Nov, 2026", expiredDate: "01 Dec, 2026" },
-  { id: 16, name: "kvoummiwvg", category: "Pharmacy Store", phone: "3372", package: "Free", lastEnroll: "24 Nov, 2026", expiredDate: "01 Dec, 2026" },
-  { id: 17, name: "wysqkdnfsn", category: "Pharmacy Store", phone: "3290", package: "Free", lastEnroll: "23 Nov, 2026", expiredDate: "30 Nov, 2026" },
-  { id: 18, name: "lgwpvezymx", category: "Pharmacy Store", phone: "1914", package: "Free", lastEnroll: "23 Nov, 2026", expiredDate: "30 Nov, 2026" },
-  { id: 19, name: "tlsehntgfy", category: "Pharmacy Store", phone: "6465", package: "Free", lastEnroll: "21 Nov, 2026", expiredDate: "28 Nov, 2026" },
-  { id: 20, name: "qxzxrsttes", category: "Pharmacy Store", phone: "9380", package: "Free", lastEnroll: "21 Nov, 2026", expiredDate: "28 Nov, 2026" },
-  ...Array.from({ length: 54 }, (_, idx) => ({
-    id: idx + 21,
-    name: `pharma_store_${idx + 21}`,
-    category: "Pharmacy Store",
-    phone: `${1000 + idx}`,
-    package: idx % 5 === 0 ? "Premium" : "Free",
-    lastEnroll: "20 Nov, 2026",
-    expiredDate: "27 Nov, 2026",
-  })),
-];
+const formatDate = (value) =>
+  value && !Number.isNaN(new Date(value).getTime())
+    ? new Date(value).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      })
+    : "—";
 
 export default function StoreListPage() {
-  const [stores, setStores] = useState(initialStores);
+  const [stores, setStores] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
   const [perPage, setPerPage] = useState(20);
   const [searchInput, setSearchInput] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+
+    storesApi.list()
+      .then(({ stores: apiStores = [] }) => {
+        if (!active) return;
+        setStores(apiStores.map((store) => ({
+          id: String(store._id),
+          name: String(store.name || "Unnamed store"),
+          category: String(store.businessCategory || "General Store"),
+          phone: String(store.phone || "—"),
+          package: String(store.subscriptionPlan || "Free"),
+          lastEnroll: formatDate(store.createdAt),
+          expiredDate: formatDate(store.subscriptionEndDate),
+          source: store.source,
+        })));
+      })
+      .catch((err) => {
+        if (active) setError(err.message || "Unable to load stores.");
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Search filter
   const filteredStores = useMemo(() => {
@@ -130,7 +139,7 @@ export default function StoreListPage() {
   };
 
   const handleDeleteStore = (id) => {
-    setStores((prev) => prev.filter((s) => s.id !== id));
+    setStores((prev) => prev.filter((store) => store.id !== id));
     setSelectedIds((prev) => prev.filter((item) => item !== id));
   };
 
@@ -279,6 +288,11 @@ export default function StoreListPage() {
       </div>
 
       {/* Store List Data Table */}
+      {error && (
+        <p role="alert" className="mb-3 text-sm text-error">
+          {error}
+        </p>
+      )}
       <div className="overflow-x-auto rounded-xl border border-slate-100">
         <table className="table w-full text-center">
           <thead>
@@ -393,13 +407,15 @@ export default function StoreListPage() {
                             </button>
                           </li>
                           <li>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteStore(store.id)}
-                              className="text-error hover:bg-error/10 rounded-lg"
-                            >
-                              <FiTrash2 /> Delete
-                            </button>
+                            {store.source === "store" && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteStore(store.id)}
+                                className="text-error hover:bg-error/10 rounded-lg"
+                              >
+                                <FiTrash2 /> Delete
+                              </button>
+                            )}
                           </li>
                         </ul>
                       </div>
@@ -410,7 +426,11 @@ export default function StoreListPage() {
             ) : (
               <tr>
                 <td colSpan={9} className="py-10 text-xs text-slate-400">
-                  No stores matched your search.
+                  {isLoading
+                    ? "Loading stores..."
+                    : error
+                      ? "Stores could not be loaded."
+                      : "No stores matched your search."}
                 </td>
               </tr>
             )}

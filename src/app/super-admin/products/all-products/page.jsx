@@ -1,11 +1,5 @@
-import React from 'react';
+import ProductList from "@/components/products/ProductList";
 
-const AllProducts = () => {
-    return (
-        <div>
-            
-        </div>
-    );
-};
-
-export default AllProducts;
+export default function SuperAdminProductListPage() {
+  return <ProductList baseHref="/super-admin" superAdmin />;
+}

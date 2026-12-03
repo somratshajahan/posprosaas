@@ -1,8 +1,9 @@
 import { Inter, Hind_Siliguri } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
-import NavbarWrapper from "@/components/shared/NavbarWrapper";
-import FooterWrapper from "@/components/shared/FooterWrapper";
+import { AuthProvider } from "@/lib/auth-context";
+import { LocaleProvider } from "@/lib/locale-context";
+import { PlatformSettingsProvider } from "@/lib/platform-settings-context";
 
 
 export const metadata = {
@@ -27,10 +28,14 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" data-theme="light" suppressHydrationWarning>
       <body className={`min-h-screen bg-base-200/50 text-base-content antialiased ${inter.variable} ${hindSiliguri.variable}`}>
-       <NavbarWrapper />
-       <main>{children}</main>
-      <FooterWrapper />
-        <Toaster richColors position="top-right" />
+        <AuthProvider>
+          <LocaleProvider>
+            <PlatformSettingsProvider>
+              <Toaster richColors position="top-right" />
+              {children}
+            </PlatformSettingsProvider>
+          </LocaleProvider>
+        </AuthProvider>
       </body>
     </html>
   );

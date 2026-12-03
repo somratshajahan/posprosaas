@@ -1,11 +1,9 @@
-import React from 'react';
+import BulkProductUpload from "@/components/products/BulkProductUpload";
 
-const BulkUpload = () => {
-    return (
-        <div>
-            
-        </div>
-    );
-};
-
-export default BulkUpload;
+export default function SuperAdminBulkUploadProductsPage() {
+  return (
+    <BulkProductUpload
+      listHref="/super-admin/products/all-products"
+    />
+  );
+}

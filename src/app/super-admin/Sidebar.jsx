@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import logo from "../../assets/logo.png";
@@ -19,7 +20,6 @@ import { AiOutlineMenuFold } from "react-icons/ai";
 import { FcAdvertising } from "react-icons/fc";
 import { TbReportSearch } from "react-icons/tb";
 import { FaUserCog } from "react-icons/fa";
-import { RiSoundModuleFill } from "react-icons/ri";
 import { FiChevronDown } from "react-icons/fi";
 
 const navItems = [
@@ -66,11 +66,11 @@ const navItems = [
   {
     id: "subscription-plans",
     label: "Subscription Plans",
-    href: "/super-admin/plans",
+    href: "/super-admin/subscription",
     icon: <MdOutlineSubscriptions />,
     subMenu: [
-      { label: "Create Plans", href: "/super-admin/plans/create-plans" },
-      { label: "Manage Plans", href: "/super-admin/plans/manage-plans" },
+      { label: "Create Plans", href: "/super-admin/subscription/create" },
+      { label: "Manage Plans", href: "/super-admin/subscription/manage-plans" },
     ],
   },
   {
@@ -118,34 +118,6 @@ const navItems = [
     icon: <MdAddBusiness />,
   },
   {
-    id: "frontend-modules",
-    label: "Frontend Modules",
-    href: "/super-admin/frontend-modules",
-    icon: <RiSoundModuleFill />,
-    subMenu: [
-      { label: "Manage Pages", href: "/super-admin/frontend-modules/pages" },
-      { label: "Features", href: "/super-admin/frontend-modules/features" },
-      { label: "Blogs", href: "/super-admin/frontend-modules/blogs" },
-      {
-        label: "Testimonials",
-        href: "/super-admin/frontend-modules/testimonials",
-      },
-      {
-        label: "Interfaces",
-        href: "/super-admin/frontend-modules/interfaces",
-      },
-      {
-        label: "Terms & Conditions",
-        href: "/super-admin/frontend-modules/terms-and-conditions",
-      },
-      {
-        label: "Privacy Policy",
-        href: "/super-admin/frontend-modules/privacy-policy",
-      },
-      { label: "Message", href: "/super-admin/frontend-modules/message" },
-    ],
-  },
-  {
     id: "settings",
     label: "Settings",
     href: "/super-admin/settings",
@@ -153,7 +125,15 @@ const navItems = [
   },
 ];
 
-export default function Sidebar({
+export default function Sidebar(props) {
+  return (
+    <Suspense fallback={null}>
+      <SidebarInner {...props} />
+    </Suspense>
+  );
+}
+
+function SidebarInner({
   mobileOpen,
   setMobileOpen,
   collapsed = false,

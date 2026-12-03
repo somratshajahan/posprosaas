@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { HiOutlineMenuAlt2 } from "react-icons/hi";
 import {
@@ -9,16 +10,17 @@ import {
   FiBell,
   FiChevronDown,
   FiUser,
-  FiSettings,
   FiLogOut,
 } from "react-icons/fi";
 import Image from "next/image";
 import avatar from "../../assets/avatar.png";
-
-const languages = [
-  { code: "EN", label: "English", flag: "🇺🇸" },
-  { code: "BN", label: "বাংলা", flag: "🇧🇩" },
-];
+import { useAuth } from "@/lib/auth-context";
+import { toast } from "sonner";
+import {
+  CountryFlag,
+  useLocalePreferences,
+  useTopbarTranslations,
+} from "@/lib/locale-context";
 
 const notifications = [
   {
@@ -41,11 +43,17 @@ export default function Topbar({
   collapsed,
   setCollapsed,
 }) {
-  const [selectedLang, setSelectedLang] = useState(languages[0]);
-  const [openDropdown, setOpenDropdown] = useState(null); // "lang" | "notif" | "profile" | null
+  const router = useRouter();
+  const { user, logout } = useAuth();
+  const { language, languages, setLanguage } = useLocalePreferences();
+  const t = useTopbarTranslations();
+  const [openDropdown, setOpenDropdown] = useState(null);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const dropdownRef = useRef(null);
 
   const unreadCount = notifications.filter((n) => n.unread).length;
+  const userName = user?.name || "Super Admin";
+  const userAvatar = user?.image || avatar;
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -69,6 +77,24 @@ export default function Topbar({
     setOpenDropdown((prev) => (prev === menuName ? null : menuName));
   };
 
+  const handleLogout = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+
+    try {
+      await logout();
+      setOpenDropdown(null);
+      router.push("/login");
+      router.refresh();
+    } catch {
+      setOpenDropdown(null);
+      router.push("/login");
+      router.refresh();
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
+
   return (
     <motion.header
       initial={{ y: -16, opacity: 0 }}
@@ -77,15 +103,14 @@ export default function Topbar({
       style={{ borderColor: "var(--light)" }}
       className="sticky top-0 z-40 h-16 w-full px-4 sm:px-6 flex items-center justify-between bg-white text-slate-800 border-b shadow-xs"
     >
-      {/* Left: Hamburger + Globe/Website Visit */}
       <div className="flex items-center gap-2 sm:gap-3">
         <motion.button
           whileTap={{ scale: 0.92 }}
           type="button"
           onClick={handleHamburgerClick}
-          aria-label="Toggle Sidebar"
+          aria-label={t("Toggle Sidebar")}
           style={{ color: "var(--primary)" }}
-          className="btn btn-ghost btn-sm btn-square hover:bg-[var(--light)]/70"
+          className="btn btn-ghost btn-sm btn-square hover:bg-light/70"
         >
           <HiOutlineMenuAlt2 className="text-2xl" />
         </motion.button>
@@ -94,24 +119,22 @@ export default function Topbar({
           <Link
             href="/"
             target="_blank"
-            title="Visit Frontend Website"
-            className="btn btn-ghost btn-sm btn-circle text-slate-600 hover:text-[var(--primary)] hover:bg-[var(--light)]/70"
+            title={t("Visit Frontend Website")}
+            className="btn btn-ghost btn-sm btn-circle text-slate-600 hover:text-primary hover:bg-light/70"
           >
             <FiGlobe className="text-xl" />
           </Link>
         </motion.div>
       </div>
 
-      {/* Right: Language Flag, Notification Bell & Super Admin Profile */}
       <div ref={dropdownRef} className="flex items-center gap-2 sm:gap-3">
-        {/* Language Selector */}
         <div className="relative">
           <motion.button
             whileTap={{ scale: 0.94 }}
             type="button"
             onClick={() => toggleMenu("lang")}
-            className="btn btn-ghost btn-sm btn-circle hover:bg-[var(--light)]/70 flex items-center justify-center"
-            title="Change Language"
+            className="btn btn-ghost btn-sm btn-circle hover:bg-light/70 flex items-center justify-center"
+            title={t("Change Language")}
           >
             <span
               style={{
@@ -120,7 +143,7 @@ export default function Topbar({
               }}
               className="w-7 h-7 rounded-full border flex items-center justify-center text-sm"
             >
-              {selectedLang.flag}
+              <CountryFlag countryCode={language.flag} />
             </span>
           </motion.button>
 
@@ -135,15 +158,19 @@ export default function Topbar({
                 className="menu menu-sm absolute right-0 mt-2 w-40 rounded-2xl bg-white p-2 text-slate-800 shadow-xl border z-50"
               >
                 {languages.map((lang) => (
-                  <li key={lang.code}>
+                  <li key={lang.locale}>
                     <button
                       type="button"
-                      onClick={() => {
-                        setSelectedLang(lang);
-                        setOpenDropdown(null);
+                      onClick={async () => {
+                        try {
+                          await setLanguage(lang.locale);
+                          setOpenDropdown(null);
+                        } catch (error) {
+                          toast.error(error.message || "Could not update language.");
+                        }
                       }}
                       style={
-                        selectedLang.code === lang.code
+                        language.locale === lang.locale
                           ? {
                               backgroundColor: "var(--light)",
                               color: "var(--primary)",
@@ -151,14 +178,14 @@ export default function Topbar({
                           : undefined
                       }
                       className={`flex items-center justify-between rounded-xl ${
-                        selectedLang.code === lang.code
+                        language.locale === lang.locale
                           ? "font-semibold"
                           : "hover:bg-slate-100"
                       }`}
                     >
                       <span className="flex items-center gap-2">
-                        <span>{lang.flag}</span>
-                        <span>{lang.label}</span>
+                        <CountryFlag countryCode={lang.flag} />
+                        <span>{lang.name}</span>
                       </span>
                     </button>
                   </li>
@@ -168,14 +195,13 @@ export default function Topbar({
           </AnimatePresence>
         </div>
 
-        {/* Notification Bell with Badge */}
         <div className="relative">
           <motion.button
             whileTap={{ scale: 0.94 }}
             type="button"
             onClick={() => toggleMenu("notif")}
-            className="btn btn-ghost btn-sm btn-circle text-slate-600 hover:text-[var(--primary)] hover:bg-[var(--light)]/70"
-            aria-label="Notifications"
+            className="btn btn-ghost btn-sm btn-circle text-slate-600 hover:text-primary hover:bg-light/70"
+            aria-label={t("Notifications")}
           >
             <div className="indicator">
               <FiBell className="text-xl" />
@@ -202,7 +228,7 @@ export default function Topbar({
               >
                 <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
                   <span className="font-bold text-sm text-slate-900">
-                    Notifications
+                    {t("Notifications")}
                   </span>
                   <span
                     style={{
@@ -211,7 +237,7 @@ export default function Topbar({
                     }}
                     className="badge border-0 text-xs font-semibold"
                   >
-                    {unreadCount} New
+                    {unreadCount} {t("New")}
                   </span>
                 </div>
 
@@ -219,13 +245,13 @@ export default function Topbar({
                   {notifications.map((item) => (
                     <div
                       key={item.id}
-                      className="p-2.5 rounded-xl hover:bg-[var(--light)]/50 transition-colors cursor-pointer"
+                      className="p-2.5 rounded-xl hover:bg-light/50 transition-colors cursor-pointer"
                     >
                       <p className="text-xs font-semibold text-slate-800">
-                        {item.title}
+                        {t(item.title)}
                       </p>
                       <p className="text-[11px] text-slate-500 mt-0.5">
-                        {item.time}
+                        {t(item.time)}
                       </p>
                     </div>
                   ))}
@@ -235,13 +261,12 @@ export default function Topbar({
           </AnimatePresence>
         </div>
 
-        {/* Super Admin Profile Dropdown */}
         <div className="relative">
           <motion.button
             whileTap={{ scale: 0.96 }}
             type="button"
             onClick={() => toggleMenu("profile")}
-            className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2.5 text-slate-800 hover:bg-[var(--light)]/60 transition-colors"
+            className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2.5 text-slate-800 hover:bg-light/60 transition-colors"
           >
             <div className="avatar">
               <div
@@ -249,18 +274,21 @@ export default function Topbar({
                   backgroundColor: "var(--light)",
                   boxShadow: "0 0 0 2px var(--primary)",
                 }}
-                className="w-8 h-8 rounded-full overflow-hidden"
+                className="w-8 h-8 rounded-full overflow-hidden relative"
               >
                 <Image
-                  src={avatar}
-                  alt="Super Admin"
-                  className="w-full h-full object-cover"
+                  src={userAvatar}
+                  alt={userName}
+                  fill
+                  sizes="32px"
+                  unoptimized={typeof userAvatar === "string"}
+                  className="object-cover"
                 />
               </div>
             </div>
 
             <span className="hidden sm:inline-block text-sm font-semibold text-slate-800 tracking-wide">
-              Super Admin
+              {userName}
             </span>
 
             <motion.span
@@ -282,38 +310,29 @@ export default function Topbar({
                 style={{ borderColor: "var(--light)" }}
                 className="menu menu-sm absolute right-0 mt-2 w-52 rounded-2xl bg-white p-2 text-slate-800 shadow-xl border z-50"
               >
-                <li className="px-3 py-2 border-b border-slate-100 mb-1">
-                  <span className="font-bold text-xs text-slate-900 pointer-events-none">
-                    Super Admin
-                  </span>
-                  <span className="text-[11px] text-slate-500 pointer-events-none">
-                    admin@quizys.in
-                  </span>
-                </li>
                 <li>
                   <Link
                     href="/super-admin/profile"
                     onClick={() => setOpenDropdown(null)}
-                    className="rounded-xl hover:bg-[var(--light)]/70 hover:text-[var(--primary)]"
+                    className="rounded-xl hover:bg-light/70 hover:text-primary"
                   >
-                    <FiUser /> My Profile
+                    <FiUser /> {t("My Profile")}
                   </Link>
                 </li>
-                <li>
-                  <Link
-                    href="/super-admin/settings"
-                    onClick={() => setOpenDropdown(null)}
-                    className="rounded-xl hover:bg-[var(--light)]/70 hover:text-[var(--primary)]"
-                  >
-                    <FiSettings /> Settings
-                  </Link>
-                </li>
+
                 <li className="mt-1 pt-1 border-t border-slate-100">
                   <button
                     type="button"
+                    onClick={handleLogout}
+                    disabled={isLoggingOut}
                     className="rounded-xl text-error hover:bg-error/10 font-medium"
                   >
-                    <FiLogOut /> Logout
+                    {isLoggingOut ? (
+                      <span className="loading loading-spinner loading-xs" />
+                    ) : (
+                      <FiLogOut />
+                    )}
+                    <span>{t(isLoggingOut ? "Logging out..." : "Logout")}</span>
                   </button>
                 </li>
               </motion.ul>

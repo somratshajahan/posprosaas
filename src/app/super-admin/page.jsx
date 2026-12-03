@@ -24,143 +24,23 @@ import {
   FiAward,
   FiClipboard,
   FiTrendingUp,
-  FiArrowRight,
-  FiRefreshCw,
   FiSearch,
 } from "react-icons/fi";
+import { superAdminApi } from "@/lib/api";
 
-const FALLBACK_DATA = {
-  2026: {
-    kpis: {
-      totalShops: 72,
-      expiredBusinesses: 53,
-      planSubscribes: 73,
-      totalCategories: 8,
-      totalPlans: 3,
-    },
-    subscriptionSummary: { free: 71, premium: 2 },
-    radarData: [
-      { metric: "Free Plan", value: 71, fullMark: 80 },
-      { metric: "Active Users", value: 64, fullMark: 80 },
-      { metric: "Renewals", value: 28, fullMark: 80 },
-      { metric: "Premium", value: 12, fullMark: 80 },
-      { metric: "Trials", value: 19, fullMark: 80 },
-    ],
-    totalSubscriptionAmount: "$110.00",
-    monthlyFinance: [
-      { month: "Jan", amount: 0 },
-      { month: "Feb", amount: 0 },
-      { month: "Mar", amount: 0 },
-      { month: "Apr", amount: 0 },
-      { month: "May", amount: 0 },
-      { month: "Jun", amount: 0 },
-      { month: "Jul", amount: 0 },
-      { month: "Aug", amount: 0 },
-      { month: "Sep", amount: 0 },
-      { month: "Oct", amount: 60 },
-      { month: "Nov", amount: 50 },
-      { month: "Dec", amount: 0 },
-    ],
-    recentUsers: [
-      {
-        id: "1",
-        sl: 1,
-        dateTime: "28 Nov, 2026",
-        name: "qswqvlhfmw",
-        category: "Pharmacy Store",
-        phone: "5769",
-        plan: "Free",
-      },
-      {
-        id: "2",
-        sl: 2,
-        dateTime: "28 Nov, 2026",
-        name: "lxquovhnuj",
-        category: "Pharmacy Store",
-        phone: "2628",
-        plan: "Free",
-      },
-      {
-        id: "3",
-        sl: 3,
-        dateTime: "27 Nov, 2026",
-        name: "fumyzdljgn",
-        category: "Pharmacy Store",
-        phone: "1764",
-        plan: "Free",
-      },
-      {
-        id: "4",
-        sl: 4,
-        dateTime: "27 Nov, 2026",
-        name: "toyyxptymv",
-        category: "Pharmacy Store",
-        phone: "9230",
-        plan: "Free",
-      },
-      {
-        id: "5",
-        sl: 5,
-        dateTime: "27 Nov, 2026",
-        name: "vedjtkuyxz",
-        category: "Pharmacy Store",
-        phone: "325",
-        plan: "Free",
-      },
-    ],
+const emptyYearData = {
+  kpis: {
+    totalShops: 0,
+    expiredBusinesses: 0,
+    planSubscribes: 0,
+    totalCategories: 0,
+    totalPlans: 0,
   },
-  2025: {
-    kpis: {
-      totalShops: 48,
-      expiredBusinesses: 19,
-      planSubscribes: 57,
-      totalCategories: 6,
-      totalPlans: 3,
-    },
-    subscriptionSummary: { free: 45, premium: 12 },
-    radarData: [
-      { metric: "Free Plan", value: 45, fullMark: 80 },
-      { metric: "Active Users", value: 42, fullMark: 80 },
-      { metric: "Renewals", value: 24, fullMark: 80 },
-      { metric: "Premium", value: 22, fullMark: 80 },
-      { metric: "Trials", value: 15, fullMark: 80 },
-    ],
-    totalSubscriptionAmount: "$240.00",
-    monthlyFinance: [
-      { month: "Jan", amount: 15 },
-      { month: "Feb", amount: 20 },
-      { month: "Mar", amount: 10 },
-      { month: "Apr", amount: 25 },
-      { month: "May", amount: 30 },
-      { month: "Jun", amount: 18 },
-      { month: "Jul", amount: 22 },
-      { month: "Aug", amount: 28 },
-      { month: "Sep", amount: 35 },
-      { month: "Oct", amount: 32 },
-      { month: "Nov", amount: 15 },
-      { month: "Dec", amount: 18 },
-    ],
-    recentUsers: [
-      {
-        id: "101",
-        sl: 1,
-        dateTime: "19 Dec, 2025",
-        name: "mahmud_pharma",
-        category: "Pharmacy Store",
-        phone: "8841",
-        plan: "Premium",
-      },
-      {
-        id: "102",
-        sl: 2,
-        dateTime: "14 Dec, 2025",
-        name: "careplus_bd",
-        category: "Pharmacy Store",
-        phone: "4410",
-        plan: "Free",
-      },
-    ],
-  },
+  subscriptionSummary: { free: 0, premium: 0 },
+  radarData: [],
+  totalSubscriptionAmount: "$0.00",
+  monthlyFinance: [],
+  recentUsers: [],
 };
 
 function FinanceTooltip({ active, payload, label }) {
@@ -215,59 +95,24 @@ const itemVariants = {
 };
 
 export default function DashboardOverviewPage() {
-  const [subYear, setSubYear] = useState("2026");
-  const [finYear, setFinYear] = useState("2026");
+  const currentYear = String(new Date().getFullYear());
+  const [subYear, setSubYear] = useState(currentYear);
+  const [finYear, setFinYear] = useState(currentYear);
   const [liveSync, setLiveSync] = useState(true);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [lastUpdated, setLastUpdated] = useState("Just now");
   const [searchQuery, setSearchQuery] = useState("");
   const [planFilter, setPlanFilter] = useState("All");
-  const [dashboardData, setDashboardData] = useState(FALLBACK_DATA);
+  const [dashboardData, setDashboardData] = useState({});
+  const [dashboardError, setDashboardError] = useState("");
 
   const fetchRealTimeDashboard = useCallback(
-    async (showSpinner = false) => {
-      if (showSpinner) {
-        setIsRefreshing(true);
-      }
-
+    async () => {
       try {
-        const res = await fetch(
-          `/api/dashboard/overview?subYear=${subYear}&finYear=${finYear}`,
-          { cache: "no-store" }
-        );
+        const apiJson = await superAdminApi.dashboard({ subYear, finYear });
 
-        const nextTime = new Date().toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-        });
-
-        if (res.ok) {
-          const apiJson = await res.json();
-          if (apiJson?.data) {
-            setDashboardData((prev) => ({
-              ...prev,
-              [finYear]: {
-                ...prev[finYear],
-                ...apiJson.data,
-              },
-            }));
-          }
-        }
-
-        setLastUpdated(nextTime);
-      } catch {
-        setLastUpdated(
-          new Date().toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit",
-          })
-        );
-      } finally {
-        if (showSpinner) {
-          setTimeout(() => setIsRefreshing(false), 300);
-        }
+        setDashboardData((prev) => ({ ...prev, ...apiJson.data }));
+        setDashboardError("");
+      } catch (err) {
+        setDashboardError(err.message || "Unable to load dashboard data.");
       }
     },
     [subYear, finYear]
@@ -279,7 +124,7 @@ export default function DashboardOverviewPage() {
     const loadInitial = async () => {
       await Promise.resolve();
       if (active) {
-        await fetchRealTimeDashboard(false);
+        await fetchRealTimeDashboard();
       }
     };
 
@@ -294,14 +139,14 @@ export default function DashboardOverviewPage() {
     if (!liveSync) return;
 
     const interval = setInterval(() => {
-      void fetchRealTimeDashboard(false);
+      void fetchRealTimeDashboard();
     }, 30000); // Sync real-time data every 30 seconds
 
     return () => clearInterval(interval);
   }, [liveSync, fetchRealTimeDashboard]);
 
-  const subDataset = dashboardData[subYear] || FALLBACK_DATA["2026"];
-  const finDataset = dashboardData[finYear] || FALLBACK_DATA["2026"];
+  const subDataset = dashboardData[subYear] || emptyYearData;
+  const finDataset = dashboardData[finYear] || emptyYearData;
 
   const kpiCards = [
     {
@@ -369,6 +214,12 @@ export default function DashboardOverviewPage() {
       animate="visible"
       className="space-y-6"
     >
+      {dashboardError && (
+        <p role="alert" className="rounded-xl border border-error/20 bg-error/5 px-4 py-3 text-sm text-error">
+          {dashboardError}
+        </p>
+      )}
+
       {/* 1. 5 KPI Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
         {kpiCards.map((card) => (
@@ -440,8 +291,10 @@ export default function DashboardOverviewPage() {
               style={{ borderColor: "var(--light)" }}
               className="select select-bordered select-xs sm:select-sm rounded-xl bg-white text-slate-700 font-semibold focus:outline-none focus:border-primary"
             >
-              <option value="2026">2026</option>
-              <option value="2025">2025</option>
+              <option value={currentYear}>{currentYear}</option>
+              <option value={String(Number(currentYear) - 1)}>
+                {Number(currentYear) - 1}
+              </option>
             </select>
           </div>
 
@@ -460,7 +313,13 @@ export default function DashboardOverviewPage() {
                 />
                 <PolarRadiusAxis
                   angle={30}
-                  domain={[0, 80]}
+                  domain={[
+                    0,
+                    Math.max(
+                      1,
+                      ...subDataset.radarData.map((item) => item.value)
+                    ),
+                  ]}
                   tick={{ fill: "#94A3B8", fontSize: 10 }}
                 />
                 <Tooltip content={<SubscriptionRadarTooltip />} />
@@ -548,8 +407,10 @@ export default function DashboardOverviewPage() {
                 style={{ borderColor: "var(--light)" }}
                 className="select select-bordered select-xs sm:select-sm rounded-xl bg-white text-slate-700 font-semibold focus:outline-none focus:border-primary"
               >
-                <option value="2026">2026</option>
-                <option value="2025">2025</option>
+                <option value={currentYear}>{currentYear}</option>
+                <option value={String(Number(currentYear) - 1)}>
+                  {Number(currentYear) - 1}
+                </option>
               </select>
             </div>
           </div>

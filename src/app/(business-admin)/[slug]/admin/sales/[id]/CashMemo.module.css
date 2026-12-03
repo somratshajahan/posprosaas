@@ -1,0 +1,279 @@
+.page {
+  min-height: 100%;
+  padding: 1.25rem;
+  background: #f8fafc;
+}
+
+.printRoot {
+  margin: 0 auto;
+  max-width: 46rem;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 auto 1rem;
+  max-width: 25rem;
+}
+
+.actionButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #334155;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.receipt {
+  width: 100%;
+  max-width: 25rem;
+  margin: 0 auto;
+  padding: 1.25rem;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #111827;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 7%);
+}
+
+.storeHeader {
+  text-align: center;
+}
+
+.logo,
+.logoFallback {
+  display: block;
+  width: auto;
+  max-width: 5.75rem;
+  height: 3.75rem;
+  margin: 0 auto 0.35rem;
+  object-fit: contain;
+}
+
+.logoFallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.storeName {
+  margin: 0 0 0.2rem;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.storeHeader p {
+  margin: 0.1rem 0;
+  overflow-wrap: anywhere;
+}
+
+.invoiceTitle {
+  margin: 0.75rem 0 0.45rem;
+  padding: 0.35rem 0;
+  border-top: 1px dashed #64748b;
+  border-bottom: 1px dashed #64748b;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.invoiceInfo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem 0.75rem;
+  padding-bottom: 0.55rem;
+}
+
+.invoiceInfo div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.invoiceInfo span,
+.totals span {
+  color: #475569;
+}
+
+.invoiceInfo strong {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.itemTable {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.58rem;
+}
+
+.itemTable th,
+.itemTable td {
+  padding: 0.3rem 0.12rem;
+  border-top: 1px solid #cbd5e1;
+  text-align: right;
+  vertical-align: top;
+}
+
+.itemTable th {
+  border-bottom: 1px solid #64748b;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.itemTable th:first-child,
+.itemTable td:first-child {
+  width: 5%;
+}
+
+.itemTable th:nth-child(2),
+.itemTable td:nth-child(2) {
+  width: 28%;
+}
+
+.itemTable th:nth-child(3),
+.itemTable td:nth-child(3) {
+  width: 8%;
+}
+
+.itemTable th:nth-child(4),
+.itemTable td:nth-child(4) {
+  width: 19%;
+}
+
+.itemTable th:nth-child(5),
+.itemTable td:nth-child(5) {
+  width: 19%;
+}
+
+.itemTable th:nth-child(6),
+.itemTable td:nth-child(6) {
+  width: 21%;
+}
+
+.itemTable th:first-child,
+.itemTable td:first-child {
+  text-align: left;
+}
+
+.itemTable td {
+  overflow-wrap: anywhere;
+}
+
+.productCell {
+  max-width: 6rem;
+  text-align: left !important;
+  overflow-wrap: anywhere;
+}
+
+.totals {
+  margin-top: 0.5rem;
+  padding-top: 0.35rem;
+  border-top: 1px dashed #64748b;
+}
+
+.totals div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.12rem 0;
+}
+
+.grandTotal {
+  margin: 0.2rem 0;
+  padding: 0.3rem 0 !important;
+  border-top: 1px solid #64748b;
+  border-bottom: 1px solid #64748b;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.paymentType {
+  margin: 0.45rem 0;
+}
+
+.invoiceNote {
+  margin: 0.5rem 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.thankYou {
+  margin: 0.7rem 0;
+  text-align: center;
+  font-weight: 600;
+}
+
+.receiptFooter {
+  padding-top: 0.4rem;
+  border-top: 1px dashed #64748b;
+  text-align: center;
+}
+
+.qrCode {
+  display: block;
+  width: 5.75rem;
+  height: 5.75rem;
+  margin: 0 auto 0.25rem;
+}
+
+.storeLink {
+  margin: 0.2rem 0;
+  font-size: 0.58rem;
+  overflow-wrap: anywhere;
+}
+
+.developmentCredit {
+  margin: 0.25rem 0 0;
+}
+
+.developmentCredit a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.qrError {
+  margin: 0.25rem 0;
+  color: #b91c1c;
+}
+
+@media print {
+  .page {
+    min-height: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  .toolbar {
+    display: none !important;
+  }
+
+  .receipt {
+    width: 100%;
+    max-width: 80mm;
+    margin: 0 auto;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

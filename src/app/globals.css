@@ -68,3 +68,7 @@ body {
   color: var(--foreground);
   font-family: var(--font-inter), sans-serif;
 }
+
+[data-plan-tier="standard"] button[aria-label="Print Report"] {
+  display: none;
+}
